@@ -1,0 +1,41 @@
+import requests
+from bs4 import BeautifulSoup
+import pandas as pd
+
+# URL of the website to scrape
+url = "http://quotes.toscrape.com/"
+
+# Send HTTP request
+response = requests.get(url)
+
+# Check if request is successful
+if response.status_code == 200:
+    soup = BeautifulSoup(response.text, "html.parser")
+
+    # Lists to store data
+    quotes = []
+    authors = []
+
+    # Find all quote blocks
+    quote_blocks = soup.find_all("div", class_="quote")
+
+    for block in quote_blocks:
+        quote = block.find("span", class_="text").text
+        author = block.find("small", class_="author").text
+
+        quotes.append(quote)
+        authors.append(author)
+
+    # Create DataFrame
+    data = pd.DataFrame({
+        "Quote": quotes,
+        "Author": authors
+    })
+
+    # Save to CSV
+    data.to_csv("quotes.csv", index=False)
+
+    print("✅ Data successfully scraped and saved to quotes.csv")
+
+else:
+    print("❌ Failed to retrieve the webpage")
